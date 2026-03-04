@@ -1,0 +1,203 @@
+/**
+ * pip.css — DeezPiP v4.0
+ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --accent-h: 263; --accent-s: 90%; --accent-l: 73%;
+  --accent: hsl(var(--accent-h), var(--accent-s), var(--accent-l));
+  --accent-dim: hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.22);
+  --accent-glow: hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.5);
+  --accent-bright: hsl(var(--accent-h), calc(var(--accent-s) + 5%), calc(var(--accent-l) + 12%));
+  --text-1: #f0f0f0; --text-2: rgba(255,255,255,0.72); --text-3: rgba(255,255,255,0.38);
+  --surface: rgba(255,255,255,0.06); --surface-h: rgba(255,255,255,0.10);
+  --fast: 160ms cubic-bezier(.4,0,.2,1); --med: 300ms cubic-bezier(.4,0,.2,1);
+}
+html, body {
+  width: 100%; height: 100%; overflow: hidden; background: #0d0d0d;
+  font-family: "SF Pro Display","Segoe UI",system-ui,-apple-system,sans-serif;
+  color: var(--text-1); -webkit-font-smoothing: antialiased; user-select: none;
+}
+.pip { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+
+/* ── BG ──────────────────────────────────────── */
+.pip__bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; transition: opacity var(--med); }
+.pip__bg-img { width: 130%; height: 130%; position: absolute; top: -15%; left: -15%; object-fit: cover; filter: blur(50px) brightness(0.28) saturate(1.8); transform: scale(1.1); }
+.pip__bg-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.15) 40%, rgba(0,0,0,0.55) 100%); }
+
+/* ── Header ──────────────────────────────────── */
+.pip__header { position: relative; z-index: 10; display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; -webkit-app-region: drag; }
+.pip__header-r { display: flex; gap: 2px; -webkit-app-region: no-drag; }
+.pip__drag { color: var(--text-3); cursor: grab; -webkit-app-region: drag; }
+.pip__icon-btn { background: none; border: none; cursor: pointer; color: var(--text-2); padding: 5px; border-radius: 6px; transition: background var(--fast), color var(--fast); -webkit-app-region: no-drag; display: flex; align-items: center; justify-content: center; }
+.pip__icon-btn:hover { background: var(--surface-h); color: var(--text-1); }
+.pip__icon-btn--close:hover { background: rgba(239,68,68,.25); color: #f87171; }
+
+/* ── Context (clickable) ─────────────────────── */
+.pip__context { position: relative; z-index: 2; padding: 2px 16px 4px; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; cursor: pointer; transition: opacity var(--fast); border-radius: 4px; }
+.pip__context:hover { opacity: 0.8; }
+.pip__context-label { color: var(--text-3); text-transform: uppercase; letter-spacing: 0.1em; font-size: 9px; font-weight: 600; margin-right: 5px; }
+.pip__context-name { color: var(--accent); font-weight: 600; font-size: 10.5px; }
+
+/* ── Track ────────────────────────────────────── */
+.pip__track { position: relative; z-index: 2; display: flex; align-items: center; gap: 12px; padding: 4px 16px 6px; flex-shrink: 0; }
+.pip__cover-wrap { flex-shrink: 0; width: 50px; height: 50px; border-radius: 7px; overflow: hidden; cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,0.35); }
+.pip__cover { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pip__meta { flex: 1; min-width: 0; overflow: hidden; }
+.pip__title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+.pip__artist { font-size: 11px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.4; }
+
+.pip__track-actions { display: flex; gap: 2px; flex-shrink: 0; align-items: center; }
+.pip__action-btn { background: none; border: none; cursor: pointer; color: var(--text-2); padding: 5px; border-radius: 50%; transition: color var(--fast), transform var(--fast); display: flex; align-items: center; justify-content: center; }
+.pip__action-btn:hover { color: var(--text-1); transform: scale(1.12); }
+.pip__action-btn svg { width: 16px; height: 16px; }
+.pip__action-btn--active { color: #f43f5e; }
+.pip__action-btn--active:hover { color: #fb7185; }
+.pip__action-btn--spin { animation: spin-confirm 0.5s cubic-bezier(.4,0,.2,1); color: #4ade80 !important; }
+@keyframes spin-confirm { 0% { transform: rotate(0deg); } 100% { transform: rotate(180deg); } }
+
+/* Expanded */
+.pip__track--expanded { flex-direction: column; text-align: center; padding: 8px 24px 10px; }
+.pip__track--expanded .pip__cover-wrap { width: 180px; height: 180px; border-radius: 12px; }
+.pip__track--expanded .pip__meta { text-align: center; }
+.pip__track--expanded .pip__track-actions { flex-direction: column; position: absolute; top: 8px; right: 16px; }
+
+/* ── Volume popup ─────────────────────────────── */
+.pip__vol-wrap { position: relative; }
+.pip__vol-popup {
+  position: fixed; z-index: 9999;
+  opacity: 0; pointer-events: none;
+  transition: opacity var(--fast);
+  background: rgba(22,22,22,0.95); backdrop-filter: blur(16px);
+  border-radius: 10px; border: 1px solid rgba(255,255,255,0.08);
+  padding: 10px 14px;
+}
+.pip__vol-popup--open { opacity: 1; pointer-events: auto; }
+
+/* Horizontal slider (default/compact) */
+.pip__vol-slider {
+  -webkit-appearance: none; appearance: none;
+  width: 100px; height: 4px;
+  border-radius: 2px; outline: none; cursor: pointer;
+  background: linear-gradient(to right, var(--accent) 50%, rgba(255,255,255,0.12) 50%);
+  display: block;
+}
+.pip__vol-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 14px; height: 14px;
+  border-radius: 50%; background: var(--text-1);
+  cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+}
+.pip__vol-slider::-moz-range-track {
+  height: 4px; background: rgba(255,255,255,0.12);
+  border-radius: 2px; border: none;
+}
+.pip__vol-slider::-moz-range-progress {
+  height: 4px; background: var(--accent); border-radius: 2px;
+}
+.pip__vol-slider::-moz-range-thumb {
+  width: 14px; height: 14px;
+  border-radius: 50%; background: var(--text-1); border: none;
+  cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+}
+
+/* Vertical mode (toggled via JS class) */
+.pip__vol-popup--vertical { padding: 14px 10px; }
+.pip__vol-popup--vertical .pip__vol-slider {
+  -webkit-appearance: slider-vertical; appearance: slider-vertical;
+  writing-mode: vertical-lr; direction: rtl;
+  width: 4px; height: 90px;
+}
+.pip__vol-popup--vertical .pip__vol-slider::-webkit-slider-thumb { margin-left: -5px; }
+.pip__vol-popup--vertical .pip__vol-slider::-moz-range-track { width: 4px; height: 90px; }
+
+/* ── Controls ─────────────────────────────────── */
+.pip__controls { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 16px; padding: 2px 0 4px; flex-shrink: 0; }
+.pip__ctrl { background: none; border: none; cursor: pointer; color: var(--text-1); padding: 8px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: background var(--fast), transform var(--fast); }
+.pip__ctrl:hover { background: var(--surface-h); transform: scale(1.08); }
+.pip__ctrl:active { transform: scale(0.94); }
+.pip__ctrl svg { width: 18px; height: 18px; }
+.pip__ctrl--play { background: var(--text-1); color: #111; width: 44px; height: 44px; padding: 0; }
+.pip__ctrl--play:hover { background: #fff; transform: scale(1.06); }
+.pip__ctrl--play:active { transform: scale(0.93); }
+.pip__ctrl--play svg { width: 20px; height: 20px; }
+
+/* Shuffle (in track-actions) */
+.pip__action-btn--toggle { opacity: 0.5; transition: color var(--fast), transform var(--fast), opacity var(--fast); }
+.pip__action-btn--toggle:hover { opacity: 0.8; }
+.pip__action-btn--shuffle-on { color: var(--accent); opacity: 1; }
+.pip__action-btn--shuffle-on:hover { opacity: 1; }
+
+/* ── Progress (seekable) ──────────────────────── */
+.pip__progress { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 2px 16px 4px; flex-shrink: 0; }
+.pip__time { font-size: 10px; color: var(--text-3); font-variant-numeric: tabular-nums; min-width: 30px; }
+.pip__time:last-child { text-align: right; }
+.pip__bar { flex: 1; height: 5px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; cursor: pointer; position: relative; transition: height var(--fast); }
+.pip__bar:hover { height: 7px; }
+.pip__bar-fill { height: 100%; width: 0%; border-radius: 3px; background: linear-gradient(90deg, var(--accent), var(--accent-bright), hsla(calc(var(--accent-h) + 25), 95%, calc(var(--accent-l) + 10%), 1)); box-shadow: 0 0 10px var(--accent-glow), 0 0 3px var(--accent-glow); transition: width 350ms linear; pointer-events: none; }
+
+/* ── Toggle row ───────────────────────────────── */
+.pip__toggle-row { position: relative; z-index: 2; display: flex; justify-content: center; align-items: center; gap: 8px; padding: 2px 0 4px; flex-shrink: 0; }
+.pip__pill { background: var(--accent-dim); border: 1px solid hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.25); color: var(--accent); font-size: 11px; font-weight: 600; letter-spacing: 0.04em; padding: 4px 20px; border-radius: 20px; cursor: pointer; transition: all var(--fast); }
+.pip__pill:hover { background: hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.32); }
+.pip__pill--active { background: var(--accent); color: #111; border-color: var(--accent); }
+.pip__pill--active:hover { filter: brightness(1.1); }
+.pip__reload { background: none; border: none; cursor: pointer; color: var(--text-3); padding: 4px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: color var(--fast), transform var(--fast); opacity: 0.6; }
+.pip__reload svg { width: 13px; height: 13px; }
+.pip__reload:hover { color: var(--text-1); opacity: 1; transform: rotate(-45deg); }
+
+/* ── Lyrics ────────────────────────────────────── */
+.pip__lyrics { position: relative; z-index: 2; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 8px 20px 24px; scroll-behavior: smooth; mask-image: linear-gradient(180deg, transparent 0%, #000 8%, #000 85%, transparent 100%); }
+.pip__lyrics::-webkit-scrollbar { width: 0; }
+.pip__lyrics--collapsed { display: none; }
+.pip-line { font-size: 14px; line-height: 1.8; padding: 3px 0; transition: color var(--fast), opacity var(--fast); }
+.pip-line--past { color: var(--text-3); opacity: 0.50; }
+.pip-line--active { color: var(--text-1); font-weight: 700; font-size: 15px; text-shadow: 0 0 18px var(--accent-glow); }
+.pip-line--future { color: var(--text-2); opacity: 0.60; }
+.pip-word { transition: color 80ms ease, opacity 80ms ease; }
+.pip-word--sung { color: var(--text-1); opacity: 1; }
+.pip-word--unsung { color: var(--text-2); opacity: 0.50; }
+.pip-line--active .pip-word--sung { text-shadow: 0 0 14px var(--accent-glow); }
+.pip__no-lyrics { text-align: center; color: var(--text-3); font-size: 13px; padding: 28px 18px; line-height: 1.7; }
+.pip__no-lyrics-hint { display: block; margin-top: 5px; font-size: 11px; opacity: 0.6; font-style: italic; }
+.pip-interlude-dots { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 16px 0; }
+.pip-interlude-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pip-bounce 1.2s ease-in-out infinite; }
+.pip-interlude-dot:nth-child(2) { animation-delay: 0.15s; }
+.pip-interlude-dot:nth-child(3) { animation-delay: 0.3s; }
+@keyframes pip-bounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.3; } 30% { transform: translateY(-8px); opacity: 1; } }
+
+/* ── Overlay (playlist + source picker) ────────── */
+.pip__overlay { position: absolute; inset: 0; z-index: 30; background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); display: flex; flex-direction: column; opacity: 0; pointer-events: none; transition: opacity var(--med); }
+.pip__overlay--open { opacity: 1; pointer-events: auto; }
+.pip__overlay-panel { display: flex; flex-direction: column; height: 100%; }
+.pip__overlay-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 14px 8px; flex-shrink: 0; }
+.pip__overlay-title { font-size: 14px; font-weight: 700; color: var(--text-1); }
+.pip__overlay-search-wrap { position: relative; margin: 0 14px 8px; flex-shrink: 0; }
+.pip__overlay-search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-3); display: flex; }
+.pip__overlay-search-icon svg { width: 14px; height: 14px; }
+.pip__overlay-search { width: 100%; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.10); border-radius: 8px; padding: 8px 12px 8px 32px; color: var(--text-1); font-size: 12px; outline: none; transition: border-color var(--fast); font-family: inherit; }
+.pip__overlay-search:focus { border-color: var(--accent); }
+.pip__overlay-search::placeholder { color: var(--text-3); }
+.pip__overlay-list { flex: 1; overflow-y: auto; padding: 0 8px 12px; }
+.pip__overlay-list::-webkit-scrollbar { width: 0; }
+.pip__overlay-loading { text-align: center; color: var(--text-3); font-size: 12px; padding: 24px; }
+.pip__ol-item { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 8px; cursor: pointer; transition: background var(--fast); }
+.pip__ol-item:hover { background: rgba(255,255,255,0.08); }
+.pip__ol-item:active { background: rgba(255,255,255,0.12); }
+.pip__ol-item-img { width: 36px; height: 36px; border-radius: 5px; object-fit: cover; background: rgba(255,255,255,0.05); flex-shrink: 0; }
+.pip__ol-item-name { flex: 1; min-width: 0; font-size: 12px; color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+.pip__ol-item--added .pip__ol-item-name { color: #4ade80; }
+.pip__ol-item-icon { flex-shrink: 0; color: var(--text-3); display: flex; }
+.pip__ol-item-icon svg { width: 14px; height: 14px; }
+
+/* ── Settings ─────────────────────────────────── */
+.pip__settings { position: absolute; bottom: 0; left: 0; right: 0; z-index: 20; background: rgba(18,18,18,0.97); backdrop-filter: blur(20px); border-top: 1px solid rgba(255,255,255,0.08); border-radius: 14px 14px 0 0; transform: translateY(100%); transition: transform var(--med); max-height: 60%; overflow-y: auto; }
+.pip__settings--open { transform: translateY(0); }
+.pip__settings-inner { padding: 18px 20px 22px; display: flex; flex-direction: column; gap: 14px; }
+.pip__setting { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--text-2); }
+.pip__setting--check { justify-content: flex-start; gap: 10px; cursor: pointer; }
+.pip__setting--check input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+.pip__slider { width: 110px; height: 4px; -webkit-appearance: none; background: var(--surface); border-radius: 2px; outline: none; cursor: pointer; }
+.pip__slider::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); }
+.pip__slider::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: none; }
+.pip__setting-tip { font-size: 10.5px; color: var(--text-3); line-height: 1.5; padding: 8px 0 0; border-top: 1px solid rgba(255,255,255,0.06); }
+.pip__beta { font-size: 9px; font-style: normal; font-weight: 700; background: var(--accent-dim); color: var(--accent); padding: 1px 5px; border-radius: 4px; margin-left: 4px; letter-spacing: 0.06em; text-transform: uppercase; }

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DeezPiP</title>
+  <link rel="stylesheet" href="pip.css">
+</head>
+<body>
+  <div id="pip" class="pip">
+
+    <div class="pip__bg" id="bg-layer">
+      <img class="pip__bg-img" id="bg-img" src="" alt="">
+      <div class="pip__bg-overlay"></div>
+    </div>
+
+    <header class="pip__header">
+      <div class="pip__drag" id="drag-dots"></div>
+      <div class="pip__header-r">
+        <button class="pip__icon-btn" id="btn-settings" title="Preferences"></button>
+        <button class="pip__icon-btn pip__icon-btn--close" id="btn-close" title="Close"></button>
+      </div>
+    </header>
+
+    <!-- Playing-from context (clickable → source picker) -->
+    <div class="pip__context" id="context-area">
+      <span class="pip__context-label">PLAYING FROM</span>
+      <span class="pip__context-name" id="context-name">—</span>
+    </div>
+
+    <!-- Track -->
+    <section class="pip__track" id="track-section">
+      <div class="pip__cover-wrap" id="cover-wrap">
+        <img class="pip__cover" id="cover-img" src="" alt="">
+      </div>
+      <div class="pip__meta">
+        <p class="pip__title" id="track-title">Waiting for Deezer...</p>
+        <p class="pip__artist" id="track-artist">Open a track to get started</p>
+      </div>
+      <div class="pip__track-actions" id="track-actions">
+        <button class="pip__action-btn" id="btn-heart" title="Favorite"></button>
+        <button class="pip__action-btn" id="btn-add-playlist" title="Add to playlist"></button>
+        <button class="pip__action-btn pip__action-btn--toggle" id="btn-shuffle" title="Shuffle"></button>
+        <div class="pip__vol-wrap">
+          <button class="pip__action-btn" id="btn-volume" title="Volume"></button>
+          <div class="pip__vol-popup" id="vol-popup">
+            <input type="range" class="pip__vol-slider" id="vol-slider" min="0" max="100" value="50">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls -->
+    <div class="pip__controls">
+      <button class="pip__ctrl" id="btn-prev" title="Previous"></button>
+      <button class="pip__ctrl pip__ctrl--play" id="btn-playpause" title="Play / Pause"></button>
+      <button class="pip__ctrl" id="btn-next" title="Next"></button>
+    </div>
+
+    <!-- Seekable progress -->
+    <div class="pip__progress">
+      <span class="pip__time" id="elapsed">0:00</span>
+      <div class="pip__bar" id="progress-bar">
+        <div class="pip__bar-fill" id="progress-fill"></div>
+      </div>
+      <span class="pip__time" id="remaining">0:00</span>
+    </div>
+
+    <!-- Lyrics toggle -->
+    <div class="pip__toggle-row">
+      <button class="pip__pill" id="btn-lyrics">Lyrics</button>
+      <button class="pip__reload" id="btn-reload" title="Reload lyrics from Deezer"></button>
+    </div>
+
+    <div class="pip__lyrics" id="lyrics-wrap"></div>
+
+    <!-- Overlay: playlist picker OR source picker -->
+    <div class="pip__overlay" id="overlay">
+      <div class="pip__overlay-panel">
+        <div class="pip__overlay-header">
+          <span class="pip__overlay-title" id="overlay-title">Add to playlist</span>
+          <button class="pip__icon-btn" id="btn-close-overlay"></button>
+        </div>
+        <div class="pip__overlay-search-wrap">
+          <span class="pip__overlay-search-icon" id="overlay-search-icon"></span>
+          <input type="text" class="pip__overlay-search" id="overlay-search" placeholder="Search..." autocomplete="off">
+        </div>
+        <div class="pip__overlay-list" id="overlay-list">
+          <div class="pip__overlay-loading">Loading...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings panel -->
+    <div class="pip__settings" id="settings-panel">
+      <div class="pip__settings-inner">
+        <label class="pip__setting"><span>Background opacity</span><input type="range" id="opacity-slider" min="30" max="100" value="100" class="pip__slider"></label>
+        <label class="pip__setting pip__setting--check"><input type="checkbox" id="chk-auto-resize" checked><span>Auto-resize window</span></label>
+        <label class="pip__setting pip__setting--check"><input type="checkbox" id="chk-lyrics-default" checked><span>Lyrics enabled by default</span></label>
+        <label class="pip__setting pip__setting--check"><input type="checkbox" id="chk-karaoke"><span>Karaoke mode <em class="pip__beta">beta</em></span></label>
+        <div class="pip__setting-tip">On GNOME: right-click title bar → "Always on Top"</div>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="color-canvas" width="1" height="1" style="display:none"></canvas>
+  <script src="icons.js"></script>
+  <script src="pip.js"></script>
+</body>
+</html>
